@@ -9,7 +9,7 @@ A case study of two production systems for **Car Alliance**, a car rental compan
 | **What it does** | Reads the company inbox, understands each email with an LLM, updates bookings in the rental system after human approval, and routes everything else to a person | Tracks competitor prices hourly across 42 rental locations and shows Car Alliance where it wins or loses on price |
 | **Stack** | n8n, xAI Grok, Microsoft Graph (Outlook), Renteon booking API, Google Sheets | n8n, Supabase Postgres (pg_cron, PL/pgSQL), Looker Studio |
 | **Result** | v2 shadow run on the real inbox: 85 emails, **99 % of reviewed decisions correct, 0 wrong**, decision in under a minute | 42 locations tracked hourly, 4-page dashboard |
-| **Status** | **In production since April 2026** (v1). v2, described below, completed its shadow run and is waiting for switch-over | In daily use by the client |
+| **Status** | **In production since April 2026** (v1). v2, described below, completed a two-week shadow run and is waiting for switch-over | In daily use by the client |
 
 ---
 
@@ -43,7 +43,7 @@ flowchart TD
 ![The email workflow in n8n: ~270 nodes, one branch per intent](docs/images/email-workflow.png)
 <sub>The production workflow in n8n (about 270 nodes): intake and classification on the left, one branch per intent, logging on the right.</sub>
 
-### Shadow results (28 Oct – 10 Nov 2026)
+### Shadow results (two weeks on the real inbox)
 
 | Metric | Value |
 |---|---|
