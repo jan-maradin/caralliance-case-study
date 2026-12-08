@@ -8,8 +8,8 @@ A case study of two production systems for **Car Alliance**, a car rental compan
 |---|---|---|
 | **What it does** | Reads the company inbox, understands each email with an LLM, updates bookings in the rental system after human approval, and routes everything else to a person | Tracks competitor prices hourly across 42 rental locations and shows Car Alliance where it wins or loses on price |
 | **Stack** | n8n, xAI Grok, Microsoft Graph (Outlook), Renteon booking API, Google Sheets | n8n, Supabase Postgres (pg_cron, PL/pgSQL), Looker Studio |
-| **Result** | Shadow run on the real inbox: 85 emails, **99 % of reviewed decisions correct, 0 wrong**, decision in under a minute | 42 locations tracked hourly, 4-page dashboard |
-| **Status** | Shadow run completed (28 Oct – 10 Nov 2026), go-live waiting on client decisions | In daily use by the client |
+| **Result** | v2 shadow run on the real inbox: 85 emails, **99 % of reviewed decisions correct, 0 wrong**, decision in under a minute | 42 locations tracked hourly, 4-page dashboard |
+| **Status** | **In production since April 2026** (v1). v2, described below, completed its shadow run and is waiting for switch-over | In daily use by the client |
 
 ---
 
@@ -19,6 +19,8 @@ A case study of two production systems for **Car Alliance**, a car rental compan
 
 One shared inbox receives everything: customers reporting flight delays, booking changes (pickup time, flight number, driver, phone), document requests, questions, local partners replying, broker and system notifications. Each change means looking up the booking in the rental system, checking office hours at the location, recalculating the price, informing the local partner and confirming with the customer. All of it was done by hand.
 
+The first version of the automation has handled the inbox in production since April 2026. This case study describes **v2**, a rebuild of the classifier and of the booking-change flow that also adds testing and a shadow rollout.
+
 ### Flow
 
 ```mermaid
@@ -27,7 +29,7 @@ flowchart TD
     B --> C{"LLM intent classifier<br/>versioned prompt"}
     C -->|delay| D["Booking lookup → arrival time →<br/>office hours at arrival → notice"]
     C -->|modification| E["Booking lookup → build diff →<br/>office hours → price recalculation"]
-    C -->|documents / Q&A| F["Legacy branch<br/>(not yet reworked)"]
+    C -->|documents / Q&A| F["v1 branch<br/>(not yet reworked)"]
     C -->|no action| G["Categorise, no reply"]
     C -->|unclear / dispute / risky| H["Human"]
     D --> I{"Human approval<br/>(2 h timeout)"}
@@ -60,10 +62,10 @@ The low automation rate is a deliberate choice for v1. The next step is to widen
 - **Production booking system is read-only.** Every write runs on the vendor's demo environment, which has the same API in production form. Before saving, the booking is re-read and checked against its row version, because every save creates a new booking version with new internal IDs.
 - **One email is one execution.** This makes runs easy to debug, re-run and audit, and every log row is stamped with the classifier and code versions.
 - **Prompts are versioned like code** (`p3.5 → p3.9`). Each change gets a new version string and a regression run.
-- **Rollout:** `DEV → PROD in shadow → go-live`.
+- **Rollout:** `DEV → PROD in shadow → switch-over from v1`.
   - DEV has a test mode with simulated approvals.
   - PROD reads the real inbox but sends nothing and moves nothing. Every message it would have sent goes to an internal mailbox marked `[SHADOW]`.
-  - The legacy workflow keeps running in parallel until switch-over, and the two are never active at the same time.
+  - v1 keeps running in production until switch-over. The switch is one step, so v1 and v2 never both act on the inbox.
 
 ### Testing
 
@@ -77,7 +79,7 @@ The low automation rate is a deliberate choice for v1. The next step is to widen
 
 ### Lesson learned
 
-A shared inbox with two systems running in parallel causes races: the legacy workflow can move an email before the shadow run reads its attachments. The log records this as a separate, transient error type.
+A shared inbox with two systems running in parallel causes races: the production v1 workflow can move an email before the shadow run reads its attachments. The log records this as a separate, transient error type.
 
 ---
 
