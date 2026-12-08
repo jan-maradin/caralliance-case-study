@@ -112,9 +112,9 @@ flowchart LR
 
 - **Queue with leases.** Workers claim a batch with `FOR UPDATE SKIP LOCKED` and a lease longer than one worker cycle, so a crashed run is picked up again an hour later and nothing is lost or measured twice. A global pause switch stops all claiming.
 - **Measure what matters more often.** The planner refreshes near-term dates every day, dates further out every 2nd or 21st day, and holiday windows more densely. Holidays include Orthodox Easter for the markets that need it. Due times are randomised so that the load is spread out.
-- **Store changes, not snapshots.** Current prices live in one table, and a trigger logs only real changes, using a 3 % noise threshold. A daily snapshot builds a fixed-lead-time series (+2/+7/+14 days), because rolling dates otherwise have no "previous price". With retention per table, everything fits a 500 MB free database.
+- **Store changes, not snapshots.** Current prices live in one table, and a trigger logs only real changes, using a 3 % noise threshold. A daily snapshot builds a fixed-lead-time series (+2/+7/+14 days), because rolling dates otherwise have no "previous price". Retention per table keeps the database small.
 - **Read-only role for BI.** The dashboard role can only read views. The base tables are not exposed to it, and anonymous API access to the views is revoked.
-- **Polite and self-limiting.** Requests run in a fixed hourly budget with randomised pauses. The worker stops on the first block signal, logs it and alerts.
+- **Polite and self-limiting.** Requests run in a fixed time window each hour, with randomised pauses. The worker stops on the first block signal, logs it and alerts.
   - The source has its own terms of use, so its name and the client-side details are deliberately left out of this repository.
 
 ### Dashboard
