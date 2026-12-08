@@ -51,14 +51,14 @@ flowchart TD
 | Reviewed by a human | 69 |
 | Correct decision | **68 (99 %)**, plus 1 partially correct, 0 wrong |
 | Handled without a human | 21 |
-| Routed to a human | 65 (by design: conservative v1) |
+| Routed to a human | 65 (by design: conservative first release of v2) |
 | Average time from receipt to decision | **< 1 minute** |
 
-The low automation rate is a deliberate choice for v1. The next step is to widen what runs automatically, one intent at a time, using the reviewed shadow log as evidence.
+The low automation rate is deliberate. The next step is to widen what runs automatically, one intent at a time, using the reviewed shadow log as evidence.
 
 ### Design decisions
 
-- **Conservative by default.** Any doubt goes to a human, for example a cancelled booking, a closed office at the new time, a price change, a second driver, or a customer replying to an offer. The goal of v1 is zero wrong automatic actions, not maximum automation.
+- **Conservative by default.** Any doubt goes to a human, for example a cancelled booking, a closed office at the new time, a price change, a second driver, or a customer replying to an offer. The goal is zero wrong automatic actions, not maximum automation.
 - **Production booking system is read-only.** Every write runs on the vendor's demo environment, which has the same API in production form. Before saving, the booking is re-read and checked against its row version, because every save creates a new booking version with new internal IDs.
 - **One email is one execution.** This makes runs easy to debug, re-run and audit, and every log row is stamped with the classifier and code versions.
 - **Prompts are versioned like code** (`p3.5 → p3.9`). Each change gets a new version string and a regression run.
