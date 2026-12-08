@@ -54,6 +54,8 @@ flowchart TD
 | Routed to a human | 65 (by design: conservative first release of v2) |
 | Average time from receipt to decision | **< 1 minute** |
 
+The volume is low because the shadow run fell in the off-season for car rentals. The inbox is much busier in summer.
+
 The low automation rate is deliberate. The next step is to widen what runs automatically, one intent at a time, using the reviewed shadow log as evidence.
 
 ### Design decisions
