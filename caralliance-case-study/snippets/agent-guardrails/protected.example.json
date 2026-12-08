@@ -1,9 +1,0 @@
-{
-  "full_lock": {
-    "<live-workflow-id>": "LIVE email workflow (legacy, runs until switch-over)"
-  },
-  "no_publish": {
-    "<prod-workflow-id>": "PROD email workflow (shadow mode)",
-    "<prod-subworkflow-id>": "PROD sub-workflow: price quote"
-  }
-}
